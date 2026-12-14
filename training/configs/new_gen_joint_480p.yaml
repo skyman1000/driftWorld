@@ -1,0 +1,101 @@
+experiment_name: "new_gen_joint_480p"
+experiment_path: "./logs"
+
+training:
+  use_ema: false
+  use_fsdp: true
+  learning_rates:
+    transformer: 2e-6
+    recon_decoder: 2e-6
+  weight_decay: 1e-6
+  betas: [0.9, 0.95]
+  warmup_steps: 1000
+  decay_steps: 2501
+  max_steps: 5000
+  num_iters_per_epoch: 1000
+  accumulate_grad_batches: 1
+  gpus: [0,1,2,3,4,5,6,7]
+  val_check_interval: 1000
+  gradient_clip_val: ~ # joint training with image and video doesn't support gradient clipping for fsdp
+  precision: bf16
+  resume_path: ~
+  ckpt_path: ~
+  enable_checkpointing: true
+
+datasets:
+  task_weights: [0.5, 1, 2]
+  image:
+    - 
+      p: 1
+      num_workers: 4
+      module: datasets.laion.LaionDataset
+      args:
+        root_path: xxx
+        resolutions: [[1, 24, 480, 704], [1, 24, 704, 480]]
+
+  video:
+    - 
+      p: 2
+      num_workers: 4
+      module: datasets.video.VideoDataset
+      args:
+        video_path: xxx
+        metacsv_path: xxx
+        sample_strides: [5]
+        resolutions: [[1, 24, 480, 704]]
+
+  scene:
+
+    # 16 views     
+    - 
+      p: 2
+      num_workers: 4
+      module: datasets.base.ProbDataset
+      args:
+        probs: [0.25, 0.25, 0.5, 1] 
+        datasets: 
+          - 
+            module: datasets.mvimgnet.MVImgNetDataset
+            args:
+              path: xxx
+              # sample_strides: [1,2]
+              sample_length: 28
+              resolutions: [[1, 24, 704, 480]]
+              n_novel_view: 24
+              caption_path: xxx
+              prefiltered_ids: xxx
+              use_random_novel_cameras: true
+          - 
+            module: datasets.mvimgnet.MVImgNetDataset
+            args:
+              path: xxx
+              # sample_strides: [1,2]
+              sample_length: 28
+              resolutions: [[1, 24, 704, 480]]
+              n_novel_view: 24
+              caption_path: xxx
+              prefiltered_ids: xxx
+              use_random_novel_cameras: true
+          - 
+            module: datasets.my_realestate.RealEstateDataset
+            args:
+              image_path: xxx
+              metadata_path: xxx
+              sample_strides: [4,5,6,7,8,9,10,11,12]
+              resolutions: [[1, 24, 480, 704]]
+              n_novel_view: 24
+              caption_path: xxx
+              prefiltered_ids: xxx
+              use_random_novel_cameras: true
+          - 
+            module: datasets.my_dl3dv2.DL3DV10KDataset
+            args:
+              path: xxx
+              sample_strides: [2,3,4]
+              resolutions: [[1, 24, 480, 704]]
+              n_novel_view: 24
+              caption_path: xxx
+              prefiltered_ids: xxx
+              use_random_novel_cameras: true
+
+              

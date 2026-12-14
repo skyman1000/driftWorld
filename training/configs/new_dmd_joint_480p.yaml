@@ -1,0 +1,168 @@
+experiment_name: "new_dmd_joint_480p"
+experiment_path: "./logs"
+
+denoising_steps: [0, 250, 500, 750]
+
+training:
+  num_dis_steps_per_gen_step: 4
+  use_ema: false
+  use_fsdp: true
+  learning_rates:
+    gen: 1e-6
+    dis: 5e-7
+  weight_decay: 1e-6
+  betas: [0.9, 0.95]
+  warmup_steps: 1000
+  decay_steps: 5001
+  max_steps: 10000
+  num_iters_per_epoch: 1000
+  accumulate_grad_batches: 1
+  gpus: [0,1,2,3,4,5,6,7]
+  val_check_interval: 500
+  gradient_clip_val: ~
+  precision: bf16
+  resume_path: ~
+  resume_path_gen: xxx
+  resume_path_scorer: ~
+  ckpt_path: ~ # /dockerdata/dmd_0916.ckpt
+  enable_checkpointing: true
+
+  gan_loss_weight_gen: 5e-3
+  gan_loss_weight_dis: 5e-3
+  consistency_loss_weight: 0.1
+  depth_loss_weight: 0.0
+
+datasets:
+  combined:
+    - 
+      p: 1
+      num_workers: 4
+      module: datasets.base.ProbDataset
+      args:
+        probs: [0.5, 0.25, 0.5] 
+        datasets: 
+          - 
+            module: datasets.base.CombinedDataset
+            args:
+              image_and_text_dataset:
+                module: datasets.video.VideoDataset
+                args:
+                  video_path: xxx
+                  metacsv_path: xxx
+                  # vipe_path: ~
+                  sample_strides: [1]
+                  resolutions: [[1, 1, 480, 704]]
+
+              camera_dataset:
+                module: datasets.my_realestate.RealEstateDataset
+                args:
+                  image_path: xxx
+                  metadata_path: xxx
+                  sample_strides: [5,6,7,8,9,10,11,12]
+                  novel_sample_strides: [4,5,6,7,8,9,10,11]
+                  resolutions: [[1, 24, 480, 704]]
+                  n_novel_view: 24
+                  caption_path: ~ # /apdcephfs_cq5/share_300600172/3d_scene_data/RealEstate10K/caption/train
+                  prefiltered_ids: xxx
+                  use_random_novel_cameras: false
+                  # need_images: false
+          - 
+            module: datasets.base.CombinedDataset
+            args:
+              image_and_text_dataset:
+                module: datasets.echo4o.Echo4oDataset
+                args:
+                  image_path: xxx
+                  json_path: xxx
+                  # vipe_path: ~
+                  resolutions: [[1, 1, 704, 480]]
+
+              camera_dataset:
+                module: datasets.wildrgbd.WildRGBDDataset
+                args:
+                  path: xxx
+                  sample_strides: [5,6,7]
+                  novel_sample_strides: [4,5,6]
+                  resolutions: [[1, 24, 704, 480]]
+                  n_novel_view: 24
+                  caption_path: ~
+                  prefiltered_ids: xxx
+                  use_random_novel_cameras: false
+          - 
+            module: datasets.base.CombinedDataset
+            args:
+              image_and_text_dataset:
+                module: datasets.video.VideoDataset
+                args:
+                  video_path: xxx
+                  metacsv_path: xxx
+                  # vipe_path: ~
+                  sample_strides: [1]
+                  resolutions: [[1, 1, 480, 704]]
+
+              camera_dataset:
+                module: datasets.my_worldscore.WorldScoreDataset
+                args:
+                  path: xxx
+                  sample_strides: [0.043478260869565216]
+                  resolutions: [[1, 24, 480, 704]]
+                  novel_sample_strides: [0.041666666666666664, 0.04, 0.038461538461538464]
+                  n_novel_view: 24
+           
+
+  scene:
+    - 
+      p: 2
+      num_workers: 4
+      module: datasets.base.ProbDataset
+      args:
+        probs: [0.25, 0.25, 0.5, 1] 
+        datasets: 
+          - 
+            module: datasets.mvimgnet.MVImgNetDataset
+            args:
+              path: xxx
+              # sample_strides: [1,2]
+              sample_length: 28
+              resolutions: [[1, 24, 704, 480]]
+              n_novel_view: 24
+              caption_path: xxx
+              prefiltered_ids: xxx
+              use_random_novel_cameras: true
+          - 
+            module: datasets.mvimgnet.MVImgNetDataset
+            args:
+              path: xxx
+              # sample_strides: [1,2]
+              sample_length: 28
+              resolutions: [[1, 24, 704, 480]]
+              n_novel_view: 24
+              caption_path: xxx
+              prefiltered_ids: xxx
+              use_random_novel_cameras: true
+          - 
+            module: datasets.my_realestate.RealEstateDataset
+            args:
+              image_path: xxx
+              metadata_path: xxx
+              sample_strides: [5,6,7,8,9,10,11,12]
+              novel_sample_strides: [4,5,6,7,8,9,10,11]
+              resolutions: [[1, 24, 480, 704]]
+              n_novel_view: 24
+              caption_path: xxx
+              prefiltered_ids: xxx
+              use_random_novel_cameras: false
+          - 
+            module: datasets.my_dl3dv2.DL3DV10KDataset
+            args:
+              path: xxx
+              sample_strides: [3,4]
+              novel_sample_strides: [2,3]
+              resolutions: [[1, 24, 480, 704]]
+              n_novel_view: 24
+              caption_path: xxx
+              prefiltered_ids: xxx
+              use_random_novel_cameras: false
+
+
+    

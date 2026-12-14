@@ -1,0 +1,40 @@
+We appreciate your interest and effort in trying to train FlashWorld.
+Please note that this code cannot be run directly.
+Because the training is conducted on a specific infra system, we have anonymized all paths.
+To help the community as much as possible, we provide the most comprehensive code available.
+For your adaptation and use, we recommend the following steps:
+
+0. Configure the environment, install dependencies, and read the overall code structure (code agent can help).
+1. First try training and inference with the DL3DV10K dataset alone. We provide caption annotations for the DL3DV10K dataset in xx.
+2. Modify the code in configs and trainer according to your actual situation. In particular, you can temporarily remove joint training of video & image.
+3. Run trainer_diffusion.py for pre-training.
+4. Run trainer_distillation.py for post-training, noting that you need to load the checkpoint of the pre-training model in the config.
+
+If you encounter problems and cannot resolve them, please feel free to contact imlixinyang@gmail.com.
+
+Code Structure:
+
+```
+configs: Training and dataset configurations
+datasets: Data classes
+models: Model classes
+trainer_diffusion.py: Pre-training code
+infer_diffusion_folder.py: Pre-training model inference code
+trainer_distillation.py: Post-training code
+infer_distillation_folder.py: Post-training model inference code
+```
+
+If you use this code for academic purposes, we request that you cite our paper.
+
+If you use this code for commercial purposes, we request that you add a citation in the terms of use of the corresponding product and inform imlixinyang@gmail.com.
+
+```
+@misc{li2025flashworld,
+        title={FlashWorld: High-quality 3D Scene Generation within Seconds},
+        author={Xinyang Li and Tengfei Wang and Zixiao Gu and Shengchuan Zhang and Chunchao Guo and Liujuan Cao},
+        year={2025},
+        eprint={2510.13678},
+        archivePrefix={arXiv},
+        primaryClass={cs.CV}
+    }
+```
